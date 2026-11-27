@@ -9,9 +9,11 @@ import net.datafaker.Faker;
 import org.example.models.User;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class AuthTest {
 
     Faker faker = new Faker();
