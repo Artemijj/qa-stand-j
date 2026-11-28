@@ -1,20 +1,18 @@
 package tests;
 
-import io.restassured.RestAssured;
-import static io.restassured.RestAssured.*;
+import base.BaseApiTest;
 
-import io.restassured.builder.RequestSpecBuilder;
-import io.restassured.http.ContentType;
+import static io.restassured.RestAssured.*;
+import static org.hamcrest.Matchers.*;
+
 import net.datafaker.Faker;
-import org.example.models.User;
-import org.junit.jupiter.api.BeforeAll;
+import models.User;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestInstance;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.SerializationFeature;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class AuthTest {
+
+public class AuthTest extends BaseApiTest {
 
     Faker faker = new Faker();
     String username = faker.name().fullName();
@@ -26,17 +24,6 @@ public class AuthTest {
             .writeValueAsString(user);
 
 
-    @BeforeAll
-    public void setUp() {
-//        RestAssured.baseURI = "http://localhost:3000";
-//        RestAssured.basePath = "api";
-        RestAssured.requestSpecification = new RequestSpecBuilder()
-                .setBaseUri("http://localhost:3000")
-                .setBasePath("/api")
-                .setContentType(ContentType.JSON)
-                .build();
-    }
-
     @Test
     public void createUserTest() {
         System.out.println("username - " + username);
@@ -44,7 +31,6 @@ public class AuthTest {
         System.out.println("password - " + password);
 
         String token = given()
-                .contentType(ContentType.JSON)
                 .body(json)
                 .post("/users")
                 .then()
@@ -54,5 +40,26 @@ public class AuthTest {
                 .path("user.token");
 
         System.out.println("Token: " + token);
+    }
+
+    @Test
+    public void busyEmailTest() {
+        User user1 = new User("newuser", "newuser@example.com", "newpassword");
+        User user2 = new User("newuser", "newuser@example.com", "newpassword");
+
+        given()
+                .body(mapper.writer(SerializationFeature.WRAP_ROOT_VALUE)
+                        .writeValueAsString(user1))
+                .post("/users");
+
+
+        given()
+                .body(mapper.writer(SerializationFeature.WRAP_ROOT_VALUE)
+                        .writeValueAsString(user2))
+                .post("/users")
+                .then()
+                .statusCode(422)
+                .body("errors.username", hasItem("has already been taken"))
+                .body("errors.email[0]", equalTo("has already been taken"));
     }
 }

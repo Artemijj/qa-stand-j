@@ -1,4 +1,4 @@
-package org.example.models;
+package models;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
